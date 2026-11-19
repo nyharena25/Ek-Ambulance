@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { AuthApiError as SupabaseAuthApiError } from "@supabase/supabase-js";
+import { AuthApiError as SupabaseAuthApiError, AuthRetryableFetchError } from "@supabase/supabase-js";
 import {
   isValidIndianMobile,
   toE164IndianPhone,
@@ -140,6 +140,15 @@ const mapped = mapAuthError(dnsError, false);
 assert.strictEqual(mapped.error, "network_error");
 assert.ok(!/java|UnknownHost|sahayak/i.test(mapped.error_description), "no raw exception text in error_description");
 console.log("✓ Network failures sanitized.\n");
+
+console.log("Test: an SMS provider timeout (edge 504) is an SMS failure, not 'no network'...");
+for (const status of [502, 503, 504]) {
+  const gateway = new AuthRetryableFetchError("upstream request timeout", status);
+  assert.strictEqual(mapAuthError(gateway, false).error, "sms_send_failed", `request step ${status} -> sms_send_failed`);
+  assert.ok(!/upstream/i.test(mapAuthError(gateway, false).error_description), "no raw gateway text");
+}
+assert.strictEqual(mapAuthError(new AuthRetryableFetchError("Network request failed", 0), false).error, "network_error", "offline stays network_error");
+console.log("✓ Gateway errors on requesting a code map to sms_send_failed.\n");
 
 
 console.log("Test 6: Phone entry - prefixes stripped, never a duplicate +91, live validation...");

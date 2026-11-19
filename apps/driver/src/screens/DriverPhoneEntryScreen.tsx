@@ -140,6 +140,8 @@ export default function DriverPhoneEntryScreen({
                     ? strings.rateLimitError
                     : apiError?.error === "network_error"
                     ? strings.networkError
+                    : apiError?.error === "sms_send_failed"
+                    ? strings.smsSendFailedError
                     : apiError?.error_description || strings.genericError)}
               </Text>
             </View>

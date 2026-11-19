@@ -54,8 +54,18 @@ export function isNetworkFailure(error: { status?: number; name?: string; messag
 }
 
 const NETWORK_MESSAGE = "Network connection unavailable. Please try again.";
+const SMS_SEND_FAILED_MESSAGE = "We couldn't send a code right now. Please try again in a few minutes.";
+
+/** A gateway error (502/503/504) answered by the Supabase edge: the phone reached the server. auth-js reports these as
+ *  AuthRetryableFetchError, the same class as a real offline failure. */
+const GATEWAY_ERROR_STATUSES = [502, 503, 504];
 
 export function mapAuthError(error: AuthError, isVerifyStep: boolean): AuthApiError {
+  // Requesting a code: GoTrue waits on the SMS provider, and when the provider hangs the edge gives up with a 504
+  // "upstream request timeout" (seen against the hosted project with Textlocal). The phone is online; the SMS failed.
+  if (!isVerifyStep && error.status !== undefined && GATEWAY_ERROR_STATUSES.includes(error.status)) {
+    return { error: "sms_send_failed", error_description: SMS_SEND_FAILED_MESSAGE };
+  }
   if (isNetworkFailure(error)) {
     return { error: "network_error", error_description: NETWORK_MESSAGE };
   }

@@ -47,6 +47,8 @@ export interface DriverAuthTranslation {
   invalidOtpError: string;
   rateLimitError: string;
   networkError: string;
+  /** The code could not be sent (SMS provider failed or timed out); the phone is online. */
+  smsSendFailedError: string;
   genericError: string;
   /** Verbatim per docs/prompts/driver-app/P03-otp-authentication-driver-role.md */
   unauthorizedRoleError: string;
@@ -110,6 +112,7 @@ export const driverAuthStrings: Record<SupportedLanguage, DriverAuthTranslation>
     invalidOtpError: "The code you entered is incorrect or has expired. Please try again.",
     rateLimitError: "Too many attempts. Please wait before requesting another code.",
     networkError: "Network connection unavailable. Please try again.",
+    smsSendFailedError: "We couldn't send a code right now. Please try again in a few minutes.",
     genericError: "Something went wrong. Please try again.",
     unauthorizedRoleError:
       "Unauthorized: This phone number is not registered as an active ambulance driver.",
@@ -172,6 +175,7 @@ export const driverAuthStrings: Record<SupportedLanguage, DriverAuthTranslation>
     invalidOtpError: "आपके द्वारा दर्ज कोड गलत है या समाप्त हो चुका है। कृपया पुनः प्रयास करें।",
     rateLimitError: "बहुत अधिक प्रयास। कृपया दूसरा कोड मांगने से पहले प्रतीक्षा करें।",
     networkError: "नेटवर्क कनेक्शन उपलब्ध नहीं है। कृपया पुनः प्रयास करें।",
+    smsSendFailedError: "अभी कोड नहीं भेजा जा सका। कृपया कुछ मिनट बाद पुनः प्रयास करें।",
     genericError: "कुछ गलत हो गया। कृपया पुनः प्रयास करें।",
     unauthorizedRoleError:
       "अनधिकृत: यह फ़ोन नंबर एम्बुलेंस चालक के रूप में पंजीकृत नहीं है।",
